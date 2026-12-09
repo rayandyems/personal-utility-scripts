@@ -30,7 +30,7 @@ This file is the single source of truth for AI-assisted development (Antigravity
 
 * **Mandatory `--dry-run` Support:** Every file-modifying utility (both direct script via `DRY_RUN = False` and CLI template via `--dry-run`) must support a preview mode that prints planned actions without renaming, overwriting, or deleting files.
 * **Shared Root Virtual Environment:** All Python dependencies live in the single root `.venv/` and are tracked in root `requirements.txt`.
-* **PowerShell Runner Binding:** Every `Run-<ToolName>.ps1` script must execute using `$PythonExe = "..\.venv\Scripts\python.exe"` so scripts run inside the shared environment without requiring manual activation.
+* **PowerShell Runner Binding:** Every `Run-<ToolName>.ps1` script must resolve paths via `$PSScriptRoot` using `$PythonExe = Join-Path $PSScriptRoot "..\.venv\Scripts\python.exe"` and `$ScriptPath = Join-Path $PSScriptRoot "<tool_name>_template.py"` so scripts run inside the shared environment from any working directory without requiring manual activation.
 * **Dependency Updates:** Whenever a new third-party package is installed in `.venv`, immediately update root `requirements.txt` via `.\.venv\Scripts\pip.exe freeze | Set-Content -Path "requirements.txt" -Encoding utf8`.
 
 ---

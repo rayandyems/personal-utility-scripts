@@ -73,11 +73,10 @@ Run directly from PowerShell without modifying the source file (add `--dry-run` 
 #### Option C: PowerShell Wrapper (`Run-BatchRenamer.ps1`)
 
 1. Edit the parameters at the top of `batch-file-renamer/Run-BatchRenamer.ps1` (including `$DryRun = $false` or `$true`).
-2. Navigate into the folder and execute:
+2. Execute the wrapper from any directory (e.g., from the repository root):
 
    ```powershell
-   cd .\batch-file-renamer
-   .\Run-BatchRenamer.ps1
+   .\batch-file-renamer\Run-BatchRenamer.ps1
    ```
 
 ---
@@ -118,9 +117,8 @@ Run directly from PowerShell without modifying the source file (add `--dry-run` 
 #### Option C: PowerShell Wrapper (`Run-PngToPdf.ps1`)
 
 1. Edit the parameters at the top of `png-to-pdf/Run-PngToPdf.ps1` (including `$DryRun = $false` or `$true`).
-2. Navigate into the folder and execute:
+2. Execute the wrapper from any directory (e.g., from the repository root):
 
    ```powershell
-   cd .\png-to-pdf
-   .\Run-PngToPdf.ps1
+   .\png-to-pdf\Run-PngToPdf.ps1
    ```
