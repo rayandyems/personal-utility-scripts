@@ -5,10 +5,19 @@ $TargetFolder = "C:\Path\To\Target_Folder"
 $Topic        = "Differential Calculus"
 $StartNumber  = 1
 $ZeroPad      = 3
+$DryRun       = $false
 # ---------------------------
 
-& $PythonExe $ScriptPath `
-    --folder "$TargetFolder" `
-    --topic "$Topic" `
-    --start $StartNumber `
-    --pad $ZeroPad
+$ScriptArgs = @(
+    $ScriptPath
+    "--folder", $TargetFolder
+    "--topic", $Topic
+    "--start", $StartNumber
+    "--pad", $ZeroPad
+)
+
+if ($DryRun) {
+    $ScriptArgs += "--dry-run"
+}
+
+& $PythonExe @ScriptArgs
