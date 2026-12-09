@@ -81,9 +81,9 @@ Run directly from PowerShell without modifying the source file (add `--dry-run` 
 
 ---
 
-### 2. PNG to PDF Converter (`png-to-pdf/`)
+### 2. PNG / Image to PDF Converter (`png-to-pdf/`)
 
-Reads all `.png` files from a source directory in ascending filename order and merges them into a single PDF (one image per page, preserving original orientation without rotation and flattening alpha transparency onto white). Supports dry-run previews.
+Reads all matching image files (`.png`, `.jpg`, and `.jpeg` by default) from a source directory in ascending filename order and merges them into a single PDF (one image per page, respecting EXIF orientation and flattening alpha transparency onto white). Supports dry-run previews.
 
 #### Option A: Direct Python Script (`png_to_pdf.py`)
 
@@ -93,6 +93,7 @@ Reads all `.png` files from a source directory in ascending filename order and m
    SOURCE_FOLDER = r"C:\Users\YourName\Documents\ECE_Reviewers"
    DEST_FOLDER = r"C:\Users\YourName\Documents\Compiled_PDFs"
    PDF_FILENAME = "001 Differential Calculus.pdf"
+   EXTENSIONS = (".png", ".jpg", ".jpeg")
    DRY_RUN = False
    ```
 
@@ -104,19 +105,20 @@ Reads all `.png` files from a source directory in ascending filename order and m
 
 #### Option B: Reusable CLI Template (`png_to_pdf_template.py`)
 
-Run directly from PowerShell without modifying the source file (add `--dry-run` to preview pages without creating directories or files):
+Run directly from PowerShell without modifying the source file (add `--dry-run` to preview pages without creating directories or files, or pass `--extensions` to filter specific formats):
 
 ```powershell
 .\.venv\Scripts\python.exe .\png-to-pdf\png_to_pdf_template.py `
-    --source "C:\Path\To\Source_PNGs" `
+    --source "C:\Path\To\Source_Images" `
     --dest "C:\Path\To\Destination_Folder" `
     --name "001 Differential Calculus.pdf" `
+    --extensions ".png,.jpg,.jpeg" `
     --dry-run
 ```
 
 #### Option C: PowerShell Wrapper (`Run-PngToPdf.ps1`)
 
-1. Edit the parameters at the top of `png-to-pdf/Run-PngToPdf.ps1` (including `$DryRun = $false` or `$true`).
+1. Edit the parameters at the top of `png-to-pdf/Run-PngToPdf.ps1` (including `$Extensions` and `$DryRun = $false` or `$true`).
 2. Execute the wrapper from any directory (e.g., from the repository root):
 
    ```powershell
