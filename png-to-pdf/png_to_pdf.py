@@ -1,13 +1,14 @@
-﻿"""PNG-to-PDF compiler using a direct configuration block."""
+﻿"""Image-to-PDF compiler supporting PNG, JPG, and JPEG via direct configuration."""
 
 import os
 
-from PIL import Image
+from PIL import Image, ImageOps
 
 # --- CONFIGURATION ---
 SOURCE_FOLDER = r"C:\Users\YourName\Documents\ECE_Reviewers"
 DEST_FOLDER = r"C:\Users\YourName\Documents\Compiled_PDFs"
 PDF_FILENAME = "001 Differential Calculus.pdf"
+EXTENSIONS = (".png", ".jpg", ".jpeg")
 DRY_RUN = False
 # ---------------------
 
@@ -49,6 +50,34 @@ def _validate_windows_filename(filename: str) -> None:
         raise ValueError(f"Filename uses a reserved Windows device name: {filename!r}")
 
 
+def _normalize_extensions(extensions: tuple[str, ...] | list[str]) -> tuple[str, ...]:
+    """Normalize file extensions to lowercase with a leading dot.
+
+    Args:
+        extensions: Sequence of image extensions (e.g., ``('.png', '.jpg')``).
+
+    Returns:
+        Deduplicated tuple of normalized lowercase extensions.
+
+    Raises:
+        ValueError: If no valid extensions are provided.
+    """
+    normalized: list[str] = []
+    for ext in extensions:
+        cleaned = ext.strip().lower()
+        if not cleaned:
+            continue
+        if not cleaned.startswith("."):
+            cleaned = f".{cleaned}"
+        if cleaned not in normalized:
+            normalized.append(cleaned)
+
+    if not normalized:
+        raise ValueError("At least one image file extension must be provided.")
+
+    return tuple(normalized)
+
+
 def _to_rgb_page(img: Image.Image) -> Image.Image:
     """Convert a Pillow image into an independent RGB page for PDF export.
 
@@ -56,38 +85,45 @@ def _to_rgb_page(img: Image.Image) -> Image.Image:
         img: Source Pillow image object.
 
     Returns:
-        An RGB-mode Pillow image with alpha channels composited onto white.
+        An RGB-mode Pillow image with EXIF orientation applied and alpha
+        channels composited onto white.
     """
-    if img.mode in ("RGBA", "LA", "P"):
+    # Respect camera/scanner EXIF orientation before exporting PDF pages.
+    transposed = ImageOps.exif_transpose(img)
+    if transposed.mode in ("RGBA", "LA", "P"):
         # PDF export does not support alpha channels directly; flatten onto white.
-        bg = Image.new("RGB", img.size, (255, 255, 255))
-        converted = img.convert("RGBA")
+        bg = Image.new("RGB", transposed.size, (255, 255, 255))
+        converted = transposed.convert("RGBA")
         bg.paste(converted, mask=converted.split()[3])
         return bg
 
-    return img.convert("RGB")
+    return transposed.convert("RGB")
 
 
 def pngs_to_pdf(
     source_dir: str,
     dest_dir: str,
     output_name: str,
+    extensions: tuple[str, ...] = (".png", ".jpg", ".jpeg"),
     dry_run: bool = False,
 ) -> None:
-    """Merge all PNG files in a directory into a single multi-page PDF.
+    """Merge matching image files in a directory into a single multi-page PDF.
 
     Args:
-        source_dir: Directory containing source ``.png`` files.
+        source_dir: Directory containing source image files.
         dest_dir: Output directory where the compiled PDF will be saved.
         output_name: Output PDF filename (``.pdf`` is appended if omitted).
+        extensions: Allowed file extensions to include (default: PNG, JPG, JPEG).
         dry_run: If True, print planned pages and destination without writing files.
 
     Raises:
         FileNotFoundError: If ``source_dir`` does not exist or is not a directory.
-        ValueError: If ``output_name`` is empty or invalid on Windows.
+        ValueError: If ``output_name`` is invalid on Windows or ``extensions`` is empty.
     """
     if not os.path.isdir(source_dir):
         raise FileNotFoundError(f"Source folder does not exist: {source_dir}")
+
+    normalized_exts = _normalize_extensions(extensions)
 
     output_name = output_name.strip()
     if not output_name:
@@ -100,27 +136,32 @@ def pngs_to_pdf(
 
     output_path = os.path.join(dest_dir, output_name)
 
-    png_files = sorted(
+    image_files = sorted(
         f for f in os.listdir(source_dir)
-        if f.lower().endswith(".png") and os.path.isfile(os.path.join(source_dir, f))
+        if f.lower().endswith(normalized_exts) and os.path.isfile(os.path.join(source_dir, f))
     )
 
-    if not png_files:
-        print(f"No PNG files found in: {source_dir}")
+    if not image_files:
+        print(
+            f"No matching image files ({', '.join(normalized_exts)}) found in: {source_dir}"
+        )
         return
 
     if dry_run:
-        for index, filename in enumerate(png_files, start=1):
+        for index, filename in enumerate(image_files, start=1):
             file_path = os.path.join(source_dir, filename)
             with Image.open(file_path) as img:
-                print(f"[DRY RUN] Page {index}: {filename} ({img.width}x{img.height})")
-        print(f"\n[DRY RUN] Would create: {output_path} ({len(png_files)} pages)")
+                oriented = ImageOps.exif_transpose(img)
+                print(
+                    f"[DRY RUN] Page {index}: {filename} ({oriented.width}x{oriented.height})"
+                )
+        print(f"\n[DRY RUN] Would create: {output_path} ({len(image_files)} pages)")
         return
 
     os.makedirs(dest_dir, exist_ok=True)
 
     pages: list[Image.Image] = []
-    for filename in png_files:
+    for filename in image_files:
         file_path = os.path.join(source_dir, filename)
         with Image.open(file_path) as img:
             page = _to_rgb_page(img)
@@ -138,4 +179,10 @@ def pngs_to_pdf(
 
 
 if __name__ == "__main__":
-    pngs_to_pdf(SOURCE_FOLDER, DEST_FOLDER, PDF_FILENAME, dry_run=DRY_RUN)
+    pngs_to_pdf(
+        SOURCE_FOLDER,
+        DEST_FOLDER,
+        PDF_FILENAME,
+        extensions=EXTENSIONS,
+        dry_run=DRY_RUN,
+    )
