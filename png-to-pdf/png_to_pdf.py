@@ -11,6 +11,43 @@ PDF_FILENAME = "001 Differential Calculus.pdf"
 DRY_RUN = False
 # ---------------------
 
+_INVALID_WIN_CHARS = set('<>:"/\\|?*')
+_RESERVED_WIN_NAMES = {
+    "CON",
+    "PRN",
+    "AUX",
+    "NUL",
+    *(f"COM{i}" for i in range(1, 10)),
+    *(f"LPT{i}" for i in range(1, 10)),
+}
+
+
+def _validate_windows_filename(filename: str) -> None:
+    """Validate that a filename does not violate Windows naming rules.
+
+    Args:
+        filename: Candidate filename (without directory components).
+
+    Raises:
+        ValueError: If ``filename`` is empty, contains invalid characters,
+            ends with a dot or space, or uses a reserved Windows device name.
+    """
+    if not filename or not filename.strip():
+        raise ValueError("Output PDF filename cannot be empty.")
+
+    if any(ch in _INVALID_WIN_CHARS or ord(ch) < 32 for ch in filename):
+        raise ValueError(f"Filename contains invalid Windows characters: {filename!r}")
+
+    if filename.endswith((" ", ".")):
+        raise ValueError(f"Filename cannot end with a space or dot: {filename!r}")
+
+    stem = os.path.splitext(filename)[0].rstrip(" .")
+    if not stem:
+        raise ValueError(f"Filename stem cannot be empty: {filename!r}")
+
+    if stem.upper() in _RESERVED_WIN_NAMES:
+        raise ValueError(f"Filename uses a reserved Windows device name: {filename!r}")
+
 
 def _to_rgb_page(img: Image.Image) -> Image.Image:
     """Convert a Pillow image into an independent RGB page for PDF export.
@@ -47,12 +84,19 @@ def pngs_to_pdf(
 
     Raises:
         FileNotFoundError: If ``source_dir`` does not exist or is not a directory.
+        ValueError: If ``output_name`` is empty or invalid on Windows.
     """
     if not os.path.isdir(source_dir):
         raise FileNotFoundError(f"Source folder does not exist: {source_dir}")
 
+    output_name = output_name.strip()
+    if not output_name:
+        raise ValueError("Output PDF filename cannot be empty.")
     if not output_name.lower().endswith(".pdf"):
         output_name += ".pdf"
+    if not output_name[:-4].strip(" ."):
+        raise ValueError("Output PDF filename must include a name before '.pdf'.")
+    _validate_windows_filename(output_name)
 
     output_path = os.path.join(dest_dir, output_name)
 
