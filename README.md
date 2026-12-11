@@ -37,7 +37,7 @@ personal-utility-scripts/
 
 ### 1. Batch File Renamer (`batch-file-renamer/`)
 
-Sorts all files in a target directory in ascending order and renames them sequentially using the `XXX Topic` format (e.g., `001 Differential Calculus.png`). Uses a safe two-pass rename to prevent filename collisions and supports dry-run previews.
+Sorts all files in a target directory by **Date Modified** (oldest first by default, with an optional newest-first mode) and renames them sequentially using the `XXX Topic` format (e.g., `001 Differential Calculus.png`). Uses a safe two-pass rename to prevent filename collisions and supports dry-run previews.
 
 #### Option A: Direct Python Script (`batch_file_renamer.py`)
 
@@ -48,6 +48,7 @@ Sorts all files in a target directory in ascending order and renames them sequen
    TOPIC = "Differential Calculus"
    START_NUMBER = 1
    ZERO_PAD = 3
+   NEWEST_FIRST = False
    DRY_RUN = False
    ```
 
@@ -67,12 +68,13 @@ Run directly from PowerShell without modifying the source file (add `--dry-run` 
     --topic "Differential Calculus" `
     --start 1 `
     --pad 3 `
+    --newest-first `
     --dry-run
 ```
 
 #### Option C: PowerShell Wrapper (`Run-BatchRenamer.ps1`)
 
-1. Edit the parameters at the top of `batch-file-renamer/Run-BatchRenamer.ps1` (including `$DryRun = $false` or `$true`).
+1. Edit the parameters at the top of `batch-file-renamer/Run-BatchRenamer.ps1` (including `$NewestFirst = $false` or `$true`, and `$DryRun = $false` or `$true`).
 2. Execute the wrapper from any directory (e.g., from the repository root):
 
    ```powershell
