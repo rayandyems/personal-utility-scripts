@@ -1,4 +1,4 @@
-﻿"""Reusable CLI utility for sequential batch file renaming."""
+﻿"""Reusable CLI utility for sequential batch file renaming by Date Modified."""
 
 import argparse
 import os
@@ -47,6 +47,7 @@ def batch_rename(
     start_num: int,
     pad: int,
     dry_run: bool = False,
+    newest_first: bool = False,
 ) -> None:
     """Sort files in a directory and rename them sequentially as 'XXX Topic'.
 
@@ -74,8 +75,12 @@ def batch_rename(
     _validate_windows_filename(f"{str(start_num).zfill(pad)} {topic}".strip() or "check")
 
     files = sorted(
-        f for f in os.listdir(folder_path)
-        if os.path.isfile(os.path.join(folder_path, f))
+        (
+            f for f in os.listdir(folder_path)
+            if os.path.isfile(os.path.join(folder_path, f))
+        ),
+        key=lambda f: (os.path.getmtime(os.path.join(folder_path, f)), f),
+        reverse=newest_first,
     )
 
     if not files:
@@ -119,7 +124,7 @@ def batch_rename(
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(
-        description="Batch rename files as 'XXX Topic' in ascending order."
+        description="Batch rename files as 'XXX Topic' ordered by Date Modified."
     )
     parser.add_argument("--folder", required=True, help="Target directory containing files")
     parser.add_argument(
@@ -130,10 +135,22 @@ if __name__ == "__main__":
     parser.add_argument("--start", type=int, default=1, help="Starting sequence number")
     parser.add_argument("--pad", type=int, default=3, help="Zero-padding width")
     parser.add_argument(
+        "--newest-first",
+        action="store_true",
+        help="Sort from newest Date Modified to oldest (default is oldest first)",
+    )
+    parser.add_argument(
         "--dry-run",
         action="store_true",
         help="Preview planned renames without modifying any files",
     )
     args = parser.parse_args()
 
-    batch_rename(args.folder, args.topic, args.start, args.pad, dry_run=args.dry_run)
+    batch_rename(
+    args.folder,
+    args.topic,
+    args.start,
+    args.pad,
+    dry_run=args.dry_run,
+    newest_first=args.newest_first,
+    )
