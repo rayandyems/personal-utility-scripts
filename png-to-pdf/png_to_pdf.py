@@ -1,16 +1,8 @@
-﻿"""Image-to-PDF compiler supporting PNG, JPG, and JPEG via direct configuration."""
+﻿"""Interactive image-to-PDF compiler supporting PNG, JPG, and JPEG."""
 
 import os
 
 from PIL import Image, ImageOps
-
-# --- CONFIGURATION ---
-SOURCE_FOLDER = r"C:\Users\YourName\Documents\ECE_Reviewers"
-DEST_FOLDER = r"C:\Users\YourName\Documents\Compiled_PDFs"
-PDF_FILENAME = "001 Differential Calculus.pdf"
-EXTENSIONS = (".png", ".jpg", ".jpeg")
-DRY_RUN = False
-# ---------------------
 
 _INVALID_WIN_CHARS = set('<>:"/\\|?*')
 _RESERVED_WIN_NAMES = {
@@ -21,6 +13,32 @@ _RESERVED_WIN_NAMES = {
     *(f"COM{i}" for i in range(1, 10)),
     *(f"LPT{i}" for i in range(1, 10)),
 }
+
+
+def _prompt_text(prompt: str, default: str | None = None) -> str:
+    """Prompt for a string value, stripping surrounding quotes and applying defaults."""
+    suffix = f" [{default}]" if default is not None else ""
+    while True:
+        raw = input(f"{prompt}{suffix}: ").strip().strip('"').strip("'")
+        if raw:
+            return raw
+        if default is not None:
+            return default
+        print("Input cannot be empty. Please try again.")
+
+
+def _prompt_bool(prompt: str, default: bool) -> bool:
+    """Prompt for a yes/no boolean flag with a default fallback."""
+    hint = "Y/n" if default else "y/N"
+    while True:
+        raw = input(f"{prompt} [{hint}]: ").strip().lower()
+        if not raw:
+            return default
+        if raw in ("y", "yes", "true", "1"):
+            return True
+        if raw in ("n", "no", "false", "0"):
+            return False
+        print("Please enter y (yes) or n (no).")
 
 
 def _validate_windows_filename(filename: str) -> None:
@@ -179,10 +197,21 @@ def pngs_to_pdf(
 
 
 if __name__ == "__main__":
+    print("=== Image to PDF Compiler ===")
+    source_folder = _prompt_text("Source folder")
+    dest_folder = _prompt_text("Destination folder", default=source_folder)
+    output_name = _prompt_text("Output PDF filename")
+    raw_extensions = _prompt_text(
+        "Extensions (comma-separated)", default=".png,.jpg,.jpeg"
+    )
+    dry_run = _prompt_bool("Dry run (preview only)?", default=True)
+
+    ext_tuple = tuple(part for part in raw_extensions.split(","))
+    print()
     pngs_to_pdf(
-        SOURCE_FOLDER,
-        DEST_FOLDER,
-        PDF_FILENAME,
-        extensions=EXTENSIONS,
-        dry_run=DRY_RUN,
+        source_folder,
+        dest_folder,
+        output_name,
+        extensions=ext_tuple,
+        dry_run=dry_run,
     )

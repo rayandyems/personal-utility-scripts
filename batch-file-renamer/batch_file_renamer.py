@@ -1,15 +1,11 @@
-﻿"""Batch file renamer using a direct configuration block, ordered by Date Modified."""
+﻿"""Interactive batch file renamer ordered by Date Modified."""
 
 import os
 
-# --- CONFIGURATION ---
-TARGET_FOLDER = r"C:\Users\YourName\Documents\ECE_Reviewers"
-TOPIC = "Differential Calculus"
+# --- DEFAULTS ---
 START_NUMBER = 1
 ZERO_PAD = 3  # e.g., 3 -> 001 Differential Calculus.png
-NEWEST_FIRST = False  # True = newest Date Modified first, False = oldest first
-DRY_RUN = False
-# ---------------------
+# ----------------
 
 _INVALID_WIN_CHARS = set('<>:"/\\|?*')
 _RESERVED_WIN_NAMES = {
@@ -20,6 +16,29 @@ _RESERVED_WIN_NAMES = {
     *(f"COM{i}" for i in range(1, 10)),
     *(f"LPT{i}" for i in range(1, 10)),
 }
+
+
+def _prompt_text(prompt: str) -> str:
+    """Prompt for a required string, stripping surrounding quotes."""
+    while True:
+        raw = input(f"{prompt}: ").strip().strip('"').strip("'")
+        if raw:
+            return raw
+        print("Input cannot be empty. Please try again.")
+
+
+def _prompt_bool(prompt: str, default: bool) -> bool:
+    """Prompt for a yes/no boolean flag with a default fallback."""
+    hint = "Y/n" if default else "y/N"
+    while True:
+        raw = input(f"{prompt} [{hint}]: ").strip().lower()
+        if not raw:
+            return default
+        if raw in ("y", "yes", "true", "1"):
+            return True
+        if raw in ("n", "no", "false", "0"):
+            return False
+        print("Please enter y (yes) or n (no).")
 
 
 def _validate_windows_filename(filename: str) -> None:
@@ -131,11 +150,18 @@ def batch_rename(
 
 
 if __name__ == "__main__":
+    print("=== Batch File Renamer ===")
+    target_folder = _prompt_text("Target folder")
+    topic = _prompt_text("Topic")
+    newest_first = _prompt_bool("Newest file first?", default=False)
+    dry_run = _prompt_bool("Dry run (preview only)?", default=True)
+
+    print()
     batch_rename(
-    TARGET_FOLDER,
-    TOPIC,
-    START_NUMBER,
-    ZERO_PAD,
-    dry_run=DRY_RUN,
-    newest_first=NEWEST_FIRST,
+        target_folder,
+        topic,
+        START_NUMBER,
+        ZERO_PAD,
+        dry_run=dry_run,
+        newest_first=newest_first,
     )
