@@ -1,4 +1,4 @@
-﻿"""Batch file renamer using a direct configuration block."""
+﻿"""Batch file renamer using a direct configuration block, ordered by Date Modified."""
 
 import os
 
@@ -7,6 +7,7 @@ TARGET_FOLDER = r"C:\Users\YourName\Documents\ECE_Reviewers"
 TOPIC = "Differential Calculus"
 START_NUMBER = 1
 ZERO_PAD = 3  # e.g., 3 -> 001 Differential Calculus.png
+NEWEST_FIRST = False  # True = newest Date Modified first, False = oldest first
 DRY_RUN = False
 # ---------------------
 
@@ -54,6 +55,7 @@ def batch_rename(
     start_num: int,
     pad: int,
     dry_run: bool = False,
+    newest_first: bool = False,
 ) -> None:
     """Sort files in a directory and rename them sequentially as 'XXX Topic'.
 
@@ -81,8 +83,12 @@ def batch_rename(
     _validate_windows_filename(f"{str(start_num).zfill(pad)} {topic}".strip() or "check")
 
     files = sorted(
+    (
         f for f in os.listdir(folder_path)
         if os.path.isfile(os.path.join(folder_path, f))
+    ),
+    key=lambda f: (os.path.getmtime(os.path.join(folder_path, f)), f),
+    reverse=newest_first,
     )
 
     if not files:
@@ -125,4 +131,11 @@ def batch_rename(
 
 
 if __name__ == "__main__":
-    batch_rename(TARGET_FOLDER, TOPIC, START_NUMBER, ZERO_PAD, dry_run=DRY_RUN)
+    batch_rename(
+    TARGET_FOLDER,
+    TOPIC,
+    START_NUMBER,
+    ZERO_PAD,
+    dry_run=DRY_RUN,
+    newest_first=NEWEST_FIRST,
+    )
