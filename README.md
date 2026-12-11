@@ -39,24 +39,15 @@ personal-utility-scripts/
 
 Sorts all files in a target directory by **Date Modified** (oldest first by default, with an optional newest-first mode) and renames them sequentially using the `XXX Topic` format (e.g., `001 Differential Calculus.png`). Uses a safe two-pass rename to prevent filename collisions and supports dry-run previews.
 
-#### Option A: Direct Python Script (`batch_file_renamer.py`)
+#### Option A: Interactive Python Script (`batch_file_renamer.py`)
 
-1. Open `batch-file-renamer/batch_file_renamer.py` and edit the configuration block at the top (set `DRY_RUN = True` to preview without renaming):
-
-   ```python
-   TARGET_FOLDER = r"C:\Users\YourName\Documents\ECE_Reviewers"
-   TOPIC = "Differential Calculus"
-   START_NUMBER = 1
-   ZERO_PAD = 3
-   NEWEST_FIRST = False
-   DRY_RUN = False
-   ```
-
-2. Run the script in PowerShell:
+1. Run the script in PowerShell (no file editing required):
 
    ```powershell
    .\.venv\Scripts\python.exe .\batch-file-renamer\batch_file_renamer.py
    ```
+
+2. Follow the interactive terminal prompts for **Target folder**, **Topic**, **Newest file first?** (`[y/N]`), and **Dry run (preview only)?** (`[Y/n]`). (`START_NUMBER = 1` and `ZERO_PAD = 3` are configured as defaults at the top of the file.)
 
 #### Option B: Reusable CLI Template (`batch_file_renamer_template.py`)
 
@@ -87,23 +78,15 @@ Run directly from PowerShell without modifying the source file (add `--dry-run` 
 
 Reads all matching image files (`.png`, `.jpg`, and `.jpeg` by default) from a source directory in ascending filename order and merges them into a single PDF (one image per page, respecting EXIF orientation and flattening alpha transparency onto white). Supports dry-run previews.
 
-#### Option A: Direct Python Script (`png_to_pdf.py`)
+#### Option A: Interactive Python Script (`png_to_pdf.py`)
 
-1. Open `png-to-pdf/png_to_pdf.py` and edit the configuration block at the top (set `DRY_RUN = True` to preview pages without writing a PDF):
-
-   ```python
-   SOURCE_FOLDER = r"C:\Users\YourName\Documents\ECE_Reviewers"
-   DEST_FOLDER = r"C:\Users\YourName\Documents\Compiled_PDFs"
-   PDF_FILENAME = "001 Differential Calculus.pdf"
-   EXTENSIONS = (".png", ".jpg", ".jpeg")
-   DRY_RUN = False
-   ```
-
-2. Run the script in PowerShell:
+1. Run the script in PowerShell (no file editing required):
 
    ```powershell
    .\.venv\Scripts\python.exe .\png-to-pdf\png_to_pdf.py
    ```
+
+2. Follow the interactive terminal prompts for **Source folder**, **Destination folder** (defaults to the source folder), **Output PDF filename**, **Extensions** (defaults to `.png,.jpg,.jpeg`), and **Dry run (preview only)?** (`[Y/n]`).
 
 #### Option B: Reusable CLI Template (`png_to_pdf_template.py`)
 
